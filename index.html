@@ -374,7 +374,7 @@ body.no-anim .grain{display:none}
 
   function branch(x, y, angle, length, depth) {
     if (depth > 6 || length < 5) {
-      if (depth >= 6 && Math.random() < .78) {
+      if (depth >= 6 && Math.random() < .38) {
         const size = 8 + Math.random() * 7;
         leafD += leaf(x, y, angle - .56, size, size * .34);
         leafD += leaf(x, y, angle + .42, size * .82, size * .31);
@@ -1291,7 +1291,7 @@ readPalette();
 
   function br(x, y, a, l, d) {
     if (d > 6 || l < 5) {
-      if (d >= 6 && Math.random() < .68) {
+      if (d >= 6 && Math.random() < .34) {
         const size = 7 + Math.random() * 7;
         leafD += leaf(x, y, a - .56, size, size * .34);
         leafD += leaf(x, y, a + .42, size * .82, size * .31);
