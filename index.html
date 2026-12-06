@@ -260,7 +260,7 @@ code,.mono{font-family:var(--f-mono)}
 @keyframes pulse{0%{r:8;opacity:1}100%{r:22;opacity:0}}
 
 /* =====================================================
-   10. СТАТИСТИКА, ИГРА, ЧЕК-ЛИСТ, ОПРОС
+   10. СТАТИСТИКА, ИГРА, ЧЕК-ЛИСТ, 
    ===================================================== */
 .stat{text-align:center}
 .stat .num{font-family:var(--f-display);font-size:clamp(1.8rem,4vw,2.8rem);color:var(--c1);text-shadow:3px 3px 0 var(--c2)}
@@ -295,12 +295,6 @@ code,.mono{font-family:var(--f-mono)}
 .meter{margin-top:24px;padding:22px}
 #detVerdict{font-family:var(--f-mono);margin-top:8px;color:var(--muted)}
 
-.poll-row{margin:14px 0}
-.poll-row button{width:100%;text-align:left;padding:12px 16px;border-radius:12px;border:1.5px solid var(--bd);background:var(--glass);position:relative;overflow:hidden;transition:.25s}
-.poll-row button:hover:not(:disabled){border-color:var(--c1)}
-.poll-row .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--c2) 55%,transparent);transition:width 1s cubic-bezier(.2,.7,.2,1)}
-.poll-row .lbl{position:relative;display:flex;justify-content:space-between;gap:10px}
-.poll-row .pc{font-family:var(--f-mono);color:var(--c3)}
 
 /* Источники, форма, футер */
 .src li{padding:12px 0;border-bottom:1px solid var(--bd);color:var(--muted);font-size:.93rem}
@@ -384,7 +378,6 @@ body.no-anim .grain{display:none}
       <li><a href="#detect">Признаки</a></li>
       <li><a href="#protect">Защита</a></li>
       <li><a href="#law">Право</a></li>
-      <li><a href="#poll">Опрос</a></li>
       <li><a href="#about">Вывод</a></li>
     </ul>
   </nav>
@@ -665,22 +658,9 @@ internet</h1>
   <p class="callout reveal">* Информация актуальна на момент подготовки проекта. Законы быстро меняются, поэтому перед защитой проверь актуальные тексты на официальных сайтах (pravo.gov.ru, eur-lex.europa.eu, congress.gov). Этот раздел не является юридической консультацией.</p>
 </section>
 
-<!-- ===== 11. ОПРОС ===== -->
-<section class="sec" id="poll">
-  <div class="kicker reveal">Раздел 10</div>
-  <h2 class="reveal">Мини-<em>опрос</em></h2>
-  <div class="card reveal" style="max-width:720px">
-    <h3 id="pollQ">Сможешь ли ты отличить дипфейк от настоящего видео?</h3>
-    <div id="pollBox"></div>
-    <p class="mono" style="font-size:.8rem;color:var(--muted);margin-top:10px" id="pollInfo"></p>
-    <button class="btn alt" id="pollReset" type="button" style="margin-top:12px;padding:8px 18px;font-size:.8rem">Сбросить результаты</button>
-    <p style="font-size:.8rem;color:var(--muted);margin-top:10px">Результаты хранятся только в твоём браузере (localStorage) и не отправляются на сервер.</p>
-  </div>
-</section>
-
 <!-- ===== ВЫВОД ===== -->
 <section class="sec" id="about">
-  <div class="kicker reveal">Раздел 11</div>
+  <div class="kicker reveal">Раздел 10</div>
   <h2 class="reveal"><em>Вывод</em> проекта</h2>
   <article class="card reveal d1" style="max-width:820px">
     <ul class="list">
@@ -1177,36 +1157,6 @@ readPalette();
       : 'Очень высокая вероятность подделки. Не распространяй и сообщи взрослым, если ролик причиняет вред.';
   }
   box.addEventListener('change', upd); upd();
-})();
-
-/* =====================================================
-   14. ОПРОС (localStorage)
-   ===================================================== */
-(function poll() {
-  const opts = ['Да, всегда', 'Иногда', 'Вряд ли', 'Нет, не смогу'];
-  const KEY = 'df_poll_v1', VKEY = 'df_poll_voted';
-  const box = $('#pollBox'), info = $('#pollInfo');
-  let data;
-  try { data = JSON.parse(store.get(KEY, 'null')); } catch (e) { data = null; }
-  if (!Array.isArray(data) || data.length !== opts.length) data = opts.map(() => 0);
-  let voted = store.get(VKEY, '') !== '';
-
-  function render() {
-    const total = data.reduce((a, b) => a + b, 0);
-    box.innerHTML = '';
-    opts.forEach((t, k) => {
-      const p = total ? Math.round(data[k] / total * 100) : 0;
-      const row = document.createElement('div'); row.className = 'poll-row';
-      row.innerHTML = `<button type="button" ${voted ? 'disabled' : ''}><span class="fill"></span><span class="lbl"><span>${t}</span><span class="pc">${voted ? p + '%' : ''}</span></span></button>`;
-      const b = $('button', row);
-      b.addEventListener('click', () => { data[k]++; voted = true; store.set(KEY, JSON.stringify(data)); store.set(VKEY, '1'); render(); toast('Спасибо за голос!'); });
-      box.appendChild(row);
-      if (voted) requestAnimationFrame(() => requestAnimationFrame(() => { $('.fill', row).style.width = p + '%'; }));
-    });
-    info.textContent = voted ? `Всего голосов в этом браузере: ${total}` : 'Выбери вариант, чтобы увидеть результаты.';
-  }
-  $('#pollReset').addEventListener('click', () => { data = opts.map(() => 0); voted = false; store.set(KEY, JSON.stringify(data)); store.set(VKEY, ''); render(); });
-  render();
 })();
 
 /* =====================================================
