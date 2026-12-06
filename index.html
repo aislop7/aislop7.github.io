@@ -350,7 +350,7 @@ body.no-anim .grain{display:none}
 </svg>
 
 <canvas id="bg" aria-hidden="true"></canvas>
-<div class="forest" aria-hidden="true"><svg id="forestSvg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
+<div class="forest" aria-hidden="true"><svg id="forestSvg" viewBox="0 0 1200 700" preserveAspectRatio="none"></svg></div>
 <div class="grade" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="scan" aria-hidden="true"></div>
@@ -1192,11 +1192,12 @@ readPalette();
 /* =====================================================
    СТАРТ
    ===================================================== */
-/* Голые деревья на фоне: рисуются кодом, у каждого посетителя чуть разные */
+/* Деревья на фоне: стволы идут от нижнего края до самого верха экрана */
 (function forest() {
   const svg = $('#forestSvg'); if (!svg) return;
-  const NS = 'http://www.w3.org/2000/svg', lv = ['', '', '', '', '', '', '', '', ''];
-  let leafD = '', leafAccentD = '';
+  const NS = 'http://www.w3.org/2000/svg', lv = ['', '', '', '', '', '', '', ''];
+  let trunkD = '', leafD = '', leafAccentD = '';
+
   function leaf(x, y, a, length, width) {
     const ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
     const mx = x + ux * length * .53, my = y + uy * length * .53;
@@ -1207,34 +1208,86 @@ readPalette();
       + 'Q' + qx.toFixed(1) + ' ' + qy.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1)
       + 'Q' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + 'Z';
   }
+
   function br(x, y, a, l, d) {
-    if (d > 8 || l < 4) {
-      if (d >= 7 && Math.random() < .42) {
-        const size = 7 + Math.random() * 6;
-        leafD += leaf(x, y, a - .58, size, size * .34);
-        leafD += leaf(x, y, a + .46, size * .82, size * .31);
-        if (Math.random() < .38) leafAccentD += leaf(x, y, a + .95, size * .72, size * .3);
+    if (d > 6 || l < 5) {
+      if (d >= 6 && Math.random() < .68) {
+        const size = 7 + Math.random() * 7;
+        leafD += leaf(x, y, a - .56, size, size * .34);
+        leafD += leaf(x, y, a + .42, size * .82, size * .31);
+        if (Math.random() < .42) leafAccentD += leaf(x, y, a + .95, size * .72, size * .3);
       }
       return;
     }
     const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l;
     lv[d] += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1);
-    const n = d < 2 ? 2 : (Math.random() < .5 ? 2 : 3);
-    for (let i = 0; i < n; i++) br(x2, y2, a + (Math.random() - .5) * 1.1, l * (.7 + Math.random() * .12), d + 1);
+    const n = d < 2 ? 2 : (Math.random() < .35 ? 2 : 3);
+    for (let i = 0; i < n; i++) {
+      br(x2, y2, a + (Math.random() - .5) * .82, l * (.72 + Math.random() * .1), d + 1);
+    }
   }
-  const trees = 16;
-  for (let i = 0; i < trees; i++) br(40 + i * (1120 / (trees - 1)) + (Math.random() - .5) * 40, 700, -Math.PI / 2 + (Math.random() - .5) * .2, 230 + Math.random() * 90, 0);
-  const widths = [10, 7, 5, 3.5, 2.5, 1.8, 1.3, .9, .6];
+
+  function cubic(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3;
+  }
+
+  const trees = 13;
+  for (let i = 0; i < trees; i++) {
+    const rootX = 28 + i * (1144 / (trees - 1)) + (Math.random() - .5) * 28;
+    const topX = rootX + (Math.random() - .5) * 105;
+    const c1X = rootX + (Math.random() - .5) * 34;
+    const c2X = topX + (Math.random() - .5) * 38;
+    const c1Y = 485 + Math.random() * 35;
+    const c2Y = 145 + Math.random() * 55;
+
+    // Непрерывный ствол от основания экрана за его верхнюю границу.
+    trunkD += 'M' + rootX.toFixed(1) + ' 710'
+      + 'C' + c1X.toFixed(1) + ' ' + c1Y.toFixed(1)
+      + ' ' + c2X.toFixed(1) + ' ' + c2Y.toFixed(1)
+      + ' ' + topX.toFixed(1) + ' -45';
+
+    // Боковые ветви растут вдоль всего ствола, включая верхнюю часть экрана.
+    for (let j = 1; j <= 6; j++) {
+      const t = j / 7;
+      const x = cubic(rootX, c1X, c2X, topX, t);
+      const y = cubic(710, c1Y, c2Y, -45, t);
+      for (const side of [-1, 1]) {
+        const angle = -Math.PI / 2 + side * (.48 + Math.random() * .28);
+        const length = 125 + Math.random() * 42 + t * 38;
+        br(x, y, angle, length, 0);
+      }
+    }
+  }
+
+  const widths = [9, 6.5, 4.5, 3.2, 2.3, 1.6, 1.1];
+  const trunks = document.createElementNS(NS, 'path');
+  trunks.setAttribute('d', trunkD);
+  trunks.setAttribute('class', 'forest-branch');
+  trunks.setAttribute('fill', 'none');
+  trunks.setAttribute('stroke-linecap', 'round');
+  trunks.setAttribute('stroke-width', '9');
+  svg.appendChild(trunks);
+
   lv.forEach((d, i) => {
     const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', d); p.setAttribute('class', 'forest-branch');
+    p.setAttribute('d', d);
+    p.setAttribute('class', 'forest-branch');
     p.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('fill', 'none'); p.setAttribute('stroke-width', String(widths[i])); svg.appendChild(p);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke-width', String(widths[i]));
+    svg.appendChild(p);
   });
+
   const leaves = document.createElementNS(NS, 'path');
-  leaves.setAttribute('d', leafD); leaves.setAttribute('class', 'forest-leaves'); svg.appendChild(leaves);
+  leaves.setAttribute('d', leafD);
+  leaves.setAttribute('class', 'forest-leaves');
+  svg.appendChild(leaves);
+
   const accentLeaves = document.createElementNS(NS, 'path');
-  accentLeaves.setAttribute('d', leafAccentD); accentLeaves.setAttribute('class', 'forest-leaves-accent'); svg.appendChild(accentLeaves);
+  accentLeaves.setAttribute('d', leafAccentD);
+  accentLeaves.setAttribute('class', 'forest-leaves-accent');
+  svg.appendChild(accentLeaves);
 })();
 
 runIntro();
