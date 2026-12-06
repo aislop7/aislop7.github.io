@@ -66,7 +66,7 @@ ul{list-style:none}
 .scan{opacity:.18;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.55) 2px 3px)}
 [data-theme="light"] .scan{opacity:.04}
 
-.forest{position:fixed;left:0;right:0;bottom:0;height:100vh;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgba(185,195,204,.2),transparent 78%)}
+.forest{position:fixed;left:0;right:0;bottom:0;height:100vh;z-index:0;pointer-events:none;background:linear-gradient(to top,rgba(185,195,204,.2),transparent 78%)}
 .forest svg{width:100%;height:100%;display:block}
 .forest-branch{stroke:var(--forest-bark);transition:stroke .4s}
 .forest-leaves{fill:var(--forest-leaf);opacity:.92;transition:fill .4s}
@@ -130,7 +130,7 @@ nav#nav a:hover,nav#nav a.active{color:#fff;background:var(--c2);text-decoration
 /* =====================================================
    5. ОБЩИЕ БЛОКИ
    ===================================================== */
-main{position:relative}
+main{position:relative;z-index:1}
 section.sec{padding:clamp(70px,10vw,130px) clamp(16px,4vw,48px);max-width:1240px;margin:0 auto}
 .kicker{color:var(--muted);font-size:.95rem;font-weight:500;margin-bottom:8px}
 .kicker{display:none!important}
