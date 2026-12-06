@@ -907,7 +907,7 @@ readPalette();
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.max(30, Math.min(90, Math.round(W * H / 18000)));
+    const n = Math.max(60, Math.min(180, Math.round(W * H / 9000)));
     parts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: 0, vy: Math.random() * .6 + .3, wind: (Math.random() - .3) * .5, fall: Math.random() * .6 + .3, s: Math.random() * 4 + 3, r: Math.random() * 6, vr: (Math.random() - .5) * .04, ph: Math.random() * 6, col: ['#c4571f', '#a8430f', '#b8863a', '#7a3a14', '#8a8f6a'][(Math.random() * 5) | 0] }));
     drops = Array.from({ length: Math.ceil(W / fs) }, () => Math.random() * -50);
   }
