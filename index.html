@@ -385,9 +385,9 @@ body.no-anim .grain{display:none}
     const x2 = x + Math.cos(angle) * length;
     const y2 = y + Math.sin(angle) * length;
     lv[depth] += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1);
-    const count = depth < 2 ? 2 : (Math.random() < .35 ? 2 : 3);
+    const count = depth >= 4 ? 2 : (depth < 2 ? 2 : (Math.random() < .35 ? 2 : 3));
     for (let i = 0; i < count; i++) {
-      branch(x2, y2, angle + (Math.random() - .5) * .82, length * (.72 + Math.random() * .1), depth + 1);
+      branch(x2, y2, angle + (Math.random() - .5) * (depth >= 4 ? .56 : .82), length * (.72 + Math.random() * .1), depth + 1);
     }
   }
 
@@ -1301,9 +1301,9 @@ readPalette();
     }
     const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l;
     lv[d] += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1);
-    const n = d < 2 ? 2 : (Math.random() < .35 ? 2 : 3);
+    const n = d >= 4 ? 2 : (d < 2 ? 2 : (Math.random() < .35 ? 2 : 3));
     for (let i = 0; i < n; i++) {
-      br(x2, y2, a + (Math.random() - .5) * .82, l * (.72 + Math.random() * .1), d + 1);
+      br(x2, y2, a + (Math.random() - .5) * (d >= 4 ? .56 : .82), l * (.72 + Math.random() * .1), d + 1);
     }
   }
 
