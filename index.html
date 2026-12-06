@@ -352,6 +352,95 @@ body.no-anim .grain{display:none}
 
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="forest" aria-hidden="true"><svg id="forestSvg" viewBox="0 0 1200 700" preserveAspectRatio="none"></svg></div>
+<script>
+/* Независимая отрисовка густого леса — выполняется до основного скрипта страницы. */
+(() => {
+  const svg = document.getElementById('forestSvg');
+  if (!svg || svg.childElementCount) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const lv = ['', '', '', '', '', '', '', ''];
+  let trunkD = '', leafD = '', leafAccentD = '';
+
+  function leaf(x, y, a, length, width) {
+    const ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+    const mx = x + ux * length * .53, my = y + uy * length * .53;
+    const tx = x + ux * length, ty = y + uy * length;
+    const qx = mx + nx * width, qy = my + ny * width;
+    const rx = mx - nx * width, ry = my - ny * width;
+    return 'M' + x.toFixed(1) + ' ' + y.toFixed(1)
+      + 'Q' + qx.toFixed(1) + ' ' + qy.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1)
+      + 'Q' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + 'Z';
+  }
+
+  function branch(x, y, angle, length, depth) {
+    if (depth > 6 || length < 5) {
+      if (depth >= 6 && Math.random() < .78) {
+        const size = 8 + Math.random() * 7;
+        leafD += leaf(x, y, angle - .56, size, size * .34);
+        leafD += leaf(x, y, angle + .42, size * .82, size * .31);
+        if (Math.random() < .48) leafAccentD += leaf(x, y, angle + .95, size * .72, size * .3);
+      }
+      return;
+    }
+    const x2 = x + Math.cos(angle) * length;
+    const y2 = y + Math.sin(angle) * length;
+    lv[depth] += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+    const count = depth < 2 ? 2 : (Math.random() < .35 ? 2 : 3);
+    for (let i = 0; i < count; i++) {
+      branch(x2, y2, angle + (Math.random() - .5) * .82, length * (.72 + Math.random() * .1), depth + 1);
+    }
+  }
+
+  function cubic(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3;
+  }
+
+  const treeCount = 13;
+  for (let i = 0; i < treeCount; i++) {
+    const rootX = 28 + i * (1144 / (treeCount - 1)) + (Math.random() - .5) * 28;
+    const topX = rootX + (Math.random() - .5) * 105;
+    const c1X = rootX + (Math.random() - .5) * 34;
+    const c2X = topX + (Math.random() - .5) * 38;
+    const c1Y = 485 + Math.random() * 35;
+    const c2Y = 145 + Math.random() * 55;
+    trunkD += 'M' + rootX.toFixed(1) + ' 710'
+      + 'C' + c1X.toFixed(1) + ' ' + c1Y.toFixed(1)
+      + ' ' + c2X.toFixed(1) + ' ' + c2Y.toFixed(1)
+      + ' ' + topX.toFixed(1) + ' -45';
+
+    for (let j = 1; j <= 6; j++) {
+      const t = j / 7;
+      const x = cubic(rootX, c1X, c2X, topX, t);
+      const y = cubic(710, c1Y, c2Y, -45, t);
+      for (const side of [-1, 1]) {
+        const angle = -Math.PI / 2 + side * (.48 + Math.random() * .28);
+        const length = 125 + Math.random() * 42 + t * 38;
+        branch(x, y, angle, length, 0);
+      }
+    }
+  }
+
+  function addPath(d, className, width) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('class', className);
+    if (width) p.setAttribute('stroke-width', String(width));
+    if (className === 'forest-branch') {
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+    }
+    svg.appendChild(p);
+  }
+
+  addPath(trunkD, 'forest-branch', 7);
+  const widths = [5.5, 4, 3, 2.2, 1.6, 1.1, .75];
+  lv.forEach((d, i) => addPath(d, 'forest-branch', widths[i]));
+  addPath(leafD, 'forest-leaves');
+  addPath(leafAccentD, 'forest-leaves-accent');
+})();
+</script>
 <div class="grade" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="scan" aria-hidden="true"></div>
@@ -1185,7 +1274,7 @@ readPalette();
    ===================================================== */
 /* Деревья на фоне: стволы идут от нижнего края до самого верха экрана */
 (function forest() {
-  const svg = $('#forestSvg'); if (!svg) return;
+  const svg = $('#forestSvg'); if (!svg || svg.childElementCount) return;
   const NS = 'http://www.w3.org/2000/svg', lv = ['', '', '', '', '', '', '', ''];
   let trunkD = '', leafD = '', leafAccentD = '';
 
