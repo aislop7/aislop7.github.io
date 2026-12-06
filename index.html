@@ -1211,7 +1211,7 @@ readPalette();
 
   function br(x, y, a, l, d) {
     if (d > 6 || l < 5) {
-      if (d >= 6 && Math.random() < .62) {
+      if (d >= 6 && Math.random() < .34) {
         const size = 9 + Math.random() * 6;
         const shape = leaf(x, y, a + (Math.random() - .5) * .8, size, size * .4);
         if (Math.random() < .58) leafD += shape;
