@@ -15,11 +15,11 @@
    1. ДИЗАЙН-СИСТЕМА (переменные)
    ===================================================== */
 :root{
-  --bg:#0b0a0e; --bg2:#14121a; --fg:#e3e0d8; --muted:#9a9aa4;
+  --bg:#0b0a0e; --bg2:#14121a; --fg:#f3f1eb; --muted:#c0c1c9;
   --c1:#b9c3cc; --c2:#c4571f; --c3:#b8863a;
   --glass:rgba(20,18,26,.74); --bd:rgba(185,195,204,.2);
   --shadow:6px 6px 0 rgba(196,87,31,.3);
-  --forest-bark:#252129; --forest-leaf:#51413b; --forest-leaf-accent:#5c4b3d;
+  --forest-bark:#252129; --forest-leaf:#30282b; --forest-leaf-accent:#3a3028;
   --f-head:'PT Mono','Courier New',monospace;
   --f-display:'Rubik Distressed','Rubik','Arial Black',sans-serif;
   --f-gothic:'UnifrakturCook','Old English Text MT',serif;
@@ -28,14 +28,14 @@
   --r:3px;
 }
 [data-theme="light"]{
-  --bg:#d9d6cd; --bg2:#cbc8bd; --fg:#16141a; --muted:#4d4b55;
+  --bg:#d9d6cd; --bg2:#cbc8bd; --fg:#0c0b10; --muted:#34313a;
   --c1:#2a2f3a; --c2:#a8430f; --c3:#7a5a1a;
   --glass:rgba(238,235,226,.82); --bd:rgba(22,20,26,.3);
   --shadow:5px 5px 0 rgba(168,67,15,.28);
-  --forest-bark:#71645b; --forest-leaf:#6e5a50; --forest-leaf-accent:#77674f;
+  --forest-bark:#71645b; --forest-leaf:#81746e; --forest-leaf-accent:#8e7c68;
 }
 /* «Режим призрака» — пасхалка */
-body.matrix{ --bg:#000; --bg2:#120000; --fg:#ffd8d8; --muted:#c26b6b; --c1:#ff3030; --c2:#ff3030; --c3:#ff8a8a; --glass:rgba(255,0,0,.06); --bd:rgba(255,48,48,.4); --shadow:6px 6px 0 rgba(255,0,0,.25); --forest-bark:#3c2520; --forest-leaf:#49362f; --forest-leaf-accent:#574332; }
+body.matrix{ --bg:#000; --bg2:#120000; --fg:#ffd8d8; --muted:#c26b6b; --c1:#ff3030; --c2:#ff3030; --c3:#ff8a8a; --glass:rgba(255,0,0,.06); --bd:rgba(255,48,48,.4); --shadow:6px 6px 0 rgba(255,0,0,.25); --forest-bark:#3c2520; --forest-leaf:#2a1e1a; --forest-leaf-accent:#35251a; }
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -69,8 +69,8 @@ ul{list-style:none}
 .forest{position:fixed;left:0;right:0;bottom:0;height:100vh;z-index:0;pointer-events:none;background:linear-gradient(to top,rgba(185,195,204,.2),transparent 78%)}
 .forest svg{width:100%;height:100%;display:block}
 .forest-branch{stroke:var(--forest-bark);transition:stroke .4s}
-.forest-leaves{fill:var(--forest-leaf);opacity:.42;transition:fill .4s}
-.forest-leaves-accent{fill:var(--forest-leaf-accent);opacity:.34;transition:fill .4s}
+.forest-leaves{fill:var(--forest-leaf);opacity:.16;transition:fill .4s}
+.forest-leaves-accent{fill:var(--forest-leaf-accent);opacity:.12;transition:fill .4s}
 [data-theme="light"] .forest{background:linear-gradient(to top,rgba(255,255,255,.35),transparent 78%)}
 .grade{position:fixed;inset:0;pointer-events:none;z-index:8800;background:linear-gradient(180deg,rgba(110,130,170,.07),rgba(196,87,31,.09))}
 h2{text-shadow:2px 0 rgba(196,87,31,.35),-2px 0 rgba(90,130,255,.28)}
